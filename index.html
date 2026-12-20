@@ -3,11 +3,194 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta http-equiv="refresh" content="0; url=code-sakura.html">
-  <title>Code Sakura</title>
-  <script>window.location.replace("./code-sakura.html");</script>
+  <meta name="theme-color" content="#21131d">
+  <meta name="description" content="a little love note for aaru">
+  <title>for aaru, always</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      font-family: ui-rounded, "Avenir Next", Avenir, system-ui, sans-serif;
+      background: #160f16;
+      color: #fff7f4;
+      font-synthesis: none;
+      text-rendering: optimizeLegibility;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    * { box-sizing: border-box; }
+
+    html { min-width: 320px; min-height: 100%; }
+
+    body {
+      min-width: 320px;
+      min-height: 100vh;
+      min-height: 100svh;
+      margin: 0;
+      background: #160f16;
+    }
+
+    .backdrop, .backdrop::after, .backdrop img {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+    }
+
+    .backdrop { overflow: hidden; }
+
+    .backdrop img {
+      object-fit: cover;
+      object-position: center 26%;
+    }
+
+    .backdrop::after {
+      content: "";
+      background:
+        linear-gradient(90deg, rgb(18 10 17 / 30%), transparent 75%),
+        linear-gradient(180deg, rgb(18 10 17 / 4%) 18%, rgb(18 10 17 / 36%) 47%, rgb(18 10 17 / 88%) 100%);
+    }
+
+    .page {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 100vh;
+      min-height: 100svh;
+      padding: clamp(20px, 4vw, 48px);
+    }
+
+    .topline {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      width: fit-content;
+      padding: 10px 15px;
+      border: 1px solid rgb(255 247 244 / 24%);
+      border-radius: 999px;
+      background: rgb(26 15 24 / 32%);
+      color: #fff7f4;
+      font-size: 13px;
+      font-weight: 500;
+      letter-spacing: .04em;
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+    }
+
+    .topline span, .heart { color: #ffb6cf; }
+
+    .note {
+      width: min(100%, 680px);
+      margin: auto 0 0;
+      padding: clamp(26px, 5vw, 54px) 0 24px;
+      text-shadow: 0 2px 24px rgb(0 0 0 / 35%);
+    }
+
+    .eyebrow {
+      margin: 0 0 15px;
+      color: #ffd3df;
+      font-size: 12px;
+      font-weight: 500;
+      letter-spacing: .18em;
+      text-transform: lowercase;
+    }
+
+    h1 {
+      max-width: 650px;
+      margin: 0;
+      font-size: clamp(42px, 8vw, 82px);
+      font-weight: 500;
+      line-height: .98;
+      letter-spacing: -.065em;
+      text-wrap: balance;
+    }
+
+    h1 span {
+      color: #ffb6cf;
+      font-family: Georgia, "Times New Roman", serif;
+      font-style: italic;
+      font-weight: 400;
+      letter-spacing: -.055em;
+    }
+
+    .message {
+      max-width: 460px;
+      margin: 23px 0 0;
+      color: rgb(255 247 244 / 90%);
+      font-size: clamp(16px, 2.2vw, 19px);
+      line-height: 1.65;
+      text-wrap: pretty;
+    }
+
+    .signature {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      margin: 26px 0 0;
+      color: #ffd3df;
+      font-size: 14px;
+      letter-spacing: .06em;
+    }
+
+    .signature::before {
+      width: 34px;
+      height: 1px;
+      background: #ffb6cf;
+      content: "";
+    }
+
+    .name-line {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 18px;
+      margin: 28px 0 0;
+      color: rgb(255 247 244 / 68%);
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: .2em;
+      text-transform: lowercase;
+    }
+
+    .name-line span { white-space: nowrap; }
+
+    @media (max-width: 600px) {
+      .backdrop img { object-position: 51% 20%; }
+      .backdrop::after {
+        background: linear-gradient(180deg, rgb(18 10 17 / 8%) 8%, rgb(18 10 17 / 20%) 36%, rgb(18 10 17 / 92%) 100%);
+      }
+      .page { padding: 18px 22px 24px; }
+      .note { padding-top: 40px; }
+      h1 { font-size: clamp(42px, 12vw, 64px); }
+      .message { max-width: 350px; }
+      .name-line { gap: 8px 12px; font-size: 10px; }
+    }
+
+    @media (max-height: 650px) and (min-width: 601px) {
+      .page { padding-top: 18px; padding-bottom: 18px; }
+      .note { padding-top: 18px; }
+      h1 { font-size: clamp(40px, 7vw, 64px); }
+      .message { margin-top: 14px; }
+      .signature { margin-top: 14px; }
+      .name-line { margin-top: 16px; }
+    }
+  </style>
 </head>
 <body>
-  <p>Opening the <a href="./code-sakura.html">Code Sakura tree</a>...</p>
+  <div class="backdrop" aria-hidden="true">
+    <img src="./aaru-us.jpeg" alt="">
+  </div>
+  <div class="page">
+    <header class="topline"><span aria-hidden="true">♡</span> a little love note for aaru <span aria-hidden="true">♡</span></header>
+    <main class="note">
+      <p class="eyebrow">to my favorite person</p>
+      <h1>aaru, my life<br>glows <span>because of you.</span></h1>
+      <p class="message">this is how my life glows since you came into it. i love you so much.</p>
+      <p class="signature">all my love, always <span class="heart" aria-hidden="true">♡</span></p>
+      <p class="name-line" aria-label="aaru, aaru, aaru, aaru">
+        <span>aaru</span><span>♡ aaru</span><span>♡ aaru</span><span>♡ aaru</span><span>♡ aaru</span>
+      </p>
+    </main>
+  </div>
 </body>
 </html>
