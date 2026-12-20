@@ -7,10 +7,10 @@
 <style>
   html, body { margin: 0; height: 100%; background: #000; overflow: hidden; font-family: system-ui, 'Segoe UI', sans-serif; }
   canvas { display: block; }
-  #gl { position: fixed; inset: 0; z-index: 0; }
-  #portrait-backdrop, #portrait { position: fixed; left: 50%; top: 50%; width: min(94vw, 46vh, 500px); aspect-ratio: 9 / 16; height: auto; transform: translate(-50%, -50%); pointer-events: none; }
-  #portrait-backdrop { z-index: 1; background: linear-gradient(rgba(5, 3, 8, .55), rgba(5, 3, 8, .55)), url('./aaru-us.jpeg') center / 100% 100% no-repeat; }
-  #portrait { z-index: 2; }
+  #portrait-backdrop, #portrait, #gl { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+  #portrait-backdrop { z-index: 0; background: url('./aaru-us.jpeg') center / cover no-repeat; opacity: .34; }
+  #portrait { z-index: 1; opacity: .22; }
+  #gl { z-index: 2; mix-blend-mode: screen; pointer-events: auto; }
   #hud { position: fixed; z-index: 3; left: 20px; top: 18px; color: #fff; pointer-events: none; }
   #hud b { font-size: clamp(16px, 2.2vw, 22px); letter-spacing: -.3px; } #hud b span { color: #ff8fb8; }
   #stages { margin-top: 8px; display: flex; gap: 14px; font: 12px ui-monospace, Consolas, monospace; color: #555a6b; }
@@ -31,9 +31,9 @@
 </script>
 </head>
 <body>
-<canvas id="gl" aria-hidden="true"></canvas>
 <div id="portrait-backdrop" aria-hidden="true"></div>
 <canvas id="portrait" aria-label="a portrait of us formed from the word aaru"></canvas>
+<canvas id="gl" aria-hidden="true"></canvas>
 <div id="hud"><b>aaru, my life glows <span>because of you</span></b>
   <div id="stages"><i>growing</i><i>blooming</i><i>falling</i><i>forever</i></div></div>
 <div id="hint">this is how my life glows since you came into it · i love you so much<br><small>drag to look around · space to pause · r to replay</small></div>
@@ -56,41 +56,56 @@ const V = (x, y, z) => new THREE.Vector3(x, y, z);
 // Build a typographic portrait from color samples of the supplied photo.
 const portrait = document.getElementById('portrait');
 const portraitImage = new Image();
-portraitImage.onload = () => {
+function drawPortrait() {
+  if (!portraitImage.complete || !portraitImage.naturalWidth) return;
+  const scale = Math.min(window.devicePixelRatio || 1, 1.5);
+  const width = Math.max(1, Math.round(innerWidth * scale));
+  const height = Math.max(1, Math.round(innerHeight * scale));
+  const photo = document.createElement('canvas');
+  photo.width = width;
+  photo.height = height;
+  const photoContext = photo.getContext('2d');
+  const coverScale = Math.max(width / portraitImage.naturalWidth, height / portraitImage.naturalHeight);
+  const photoWidth = portraitImage.naturalWidth * coverScale;
+  const photoHeight = portraitImage.naturalHeight * coverScale;
+  photoContext.drawImage(portraitImage, (width - photoWidth) / 2, (height - photoHeight) / 2, photoWidth, photoHeight);
   const mask = document.createElement('canvas');
-  mask.width = portraitImage.naturalWidth;
-  mask.height = portraitImage.naturalHeight;
+  mask.width = width;
+  mask.height = height;
   const maskContext = mask.getContext('2d');
   maskContext.fillStyle = '#fff';
   maskContext.textAlign = 'center';
   maskContext.textBaseline = 'middle';
-  const stepX = 22, stepY = 18;
-  maskContext.font = '700 18px ui-monospace, SFMono-Regular, Menlo, monospace';
+  const stepX = 21 * scale, stepY = 20 * scale;
+  maskContext.font = `700 ${13 * scale}px ui-monospace, SFMono-Regular, Menlo, monospace`;
   for (let y = stepY / 2, row = 0; y < mask.height; y += stepY, row++) {
     const offset = row % 2 ? stepX / 2 : 0;
     for (let x = stepX / 2 - offset; x < mask.width; x += stepX) {
       maskContext.fillText('aaru', x, y, stepX - 1);
     }
   }
-  portrait.width = mask.width;
-  portrait.height = mask.height;
+  portrait.width = width;
+  portrait.height = height;
   const context = portrait.getContext('2d');
-  context.drawImage(portraitImage, 0, 0);
+  context.drawImage(photo, 0, 0);
   context.globalCompositeOperation = 'destination-in';
   context.drawImage(mask, 0, 0);
   context.globalCompositeOperation = 'source-over';
-};
+}
+portraitImage.onload = drawPortrait;
 portraitImage.onerror = () => console.error('Could not load aaru-us.jpeg for the portrait.');
 portraitImage.src = './aaru-us.jpeg';
+addEventListener('resize', drawPortrait);
 
 // --------------------------------------------------------------- renderer --
 let W = innerWidth, H = innerHeight;
 const UPX = { value: (window.devicePixelRatio || 1) * H };   // used to size the blossom sprites
 const canvas = document.getElementById('gl');
-const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+renderer.setClearColor(0x000000, 0);
 renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2)); renderer.setSize(W, H);
 renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.0;
-const scene = new THREE.Scene(); scene.background = new THREE.Color(0x000000);
+const scene = new THREE.Scene();
 scene.fog = new THREE.Fog(0x000000, 18, 40);
 const cam = new THREE.PerspectiveCamera(42, W / H, 0.05, 200);
 const hemi = new THREE.HemisphereLight(0xffe6f0, 0x1a1210, 0); scene.add(hemi);
