@@ -1,5 +1,5 @@
 # for aaru, always
 
-a little love note made with love for aaru.
+the home page layers the animated blossom tree behind a portrait made from repeating `aaru` text.
 
-the home page is `index.html`; the shared photo is `aaru-us.jpeg`.
+open `index.html` to see the page. `aaru-us.jpeg` is the portrait source.
