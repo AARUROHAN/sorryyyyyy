@@ -2,6 +2,8 @@
 
 A 3D cherry-blossom tree that grows in 4 stages: a glowing **green skeleton** of branches → **wood** → **pink blossoms** → **falling petals**. About 12,000 branches and 34,000 blossoms, all generated with Three.js. No images or 3D models.
 
+**[Open the live tree](https://aarurohan.github.io/sorryyyyyy/)**
+
 ![Code Sakura](./cover.jpg)
 
 ## Run it (no install)
